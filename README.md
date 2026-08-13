@@ -35,7 +35,10 @@ in three places: **at edit time** (Claude Code hooks), **at commit time**
                           /integration-test, /conventional-commit, …*
 .githooks/pre-commit      fast local gate: lint · format · arch · tests +
                           a staged-test skip-marker block*
-.github/workflows/ci.yml  the authoritative full gate on every push*
+examples/ci.yml           the full lint/type/test gate to copy into your
+                          project's .github/workflows/ (Django + Next.js example)*
+.github/workflows/ci.yml  self-validation for THIS repo only (the shipped hook
+                          scripts parse; settings.json is valid JSON)
 CLAUDE.md                 project-memory template (golden rules + test contract)
 
 *  = contains Django + Next.js specifics — adapt to your stack.
@@ -68,8 +71,10 @@ From your project root:
 # 1. Copy the guardrails in (adjust paths to taste)
 cp -R path/to/claude-code-boilerplate/.claude          .
 cp -R path/to/claude-code-boilerplate/.githooks        .
-cp -R path/to/claude-code-boilerplate/.github          .
 cp    path/to/claude-code-boilerplate/CLAUDE.md        .
+# the CI workflow is an example (Django+Next) — copy it into your workflows dir:
+mkdir -p .github/workflows
+cp    path/to/claude-code-boilerplate/examples/ci.yml  .github/workflows/ci.yml
 
 # 2. Enable the local pre-commit hook (once per clone)
 git config core.hooksPath .githooks
@@ -91,7 +96,7 @@ The reusable core needs no changes: `block-dangerous.sh`, `guard-tests.sh`,
 
 Swap these for your stack:
 
-- **`.githooks/pre-commit`** and **`.github/workflows/ci.yml`** — replace the
+- **`.githooks/pre-commit`** and **`examples/ci.yml`** — replace the
   `ruff` / `mypy` / `lint-imports` / `pytest` and `npm run …` steps with yours.
 - **`.claude/commands/verify.md`** — list your actual gate commands.
 - **`.claude/rules/`** — the Django/Next conventions are examples; write rules
